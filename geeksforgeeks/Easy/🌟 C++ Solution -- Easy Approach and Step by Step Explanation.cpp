@@ -1,47 +1,44 @@
 
 class Solution {
-
-    public boolean isCyclic(ArrayList<ArrayList<Integer>> adj) {
+    public int primMST(ArrayList<ArrayList<ArrayList<Integer>>> adj) {
 
         int V = adj.size();
 
         boolean[] visited = new boolean[V];
-        boolean[] pathVisited = new boolean[V];
 
-        for (int i = 0; i < V; i++) {
+        PriorityQueue<int[]> pq = new PriorityQueue<>(
+            (a, b) -> Integer.compare(a[1], b[1])
+        );
 
-            if (!visited[i]) {
-                if (dfs(i, adj, visited, pathVisited)) {
-                    return true;
+        pq.add(new int[]{0, 0});
+
+        int sum = 0;
+
+        while (!pq.isEmpty()) {
+
+            int[] curr = pq.poll();
+
+            int node = curr[0];
+            int wt = curr[1];
+
+            if (visited[node]) {
+                continue;
+            }
+
+            visited[node] = true;
+            sum += wt;
+
+            for (ArrayList<Integer> edge : adj.get(node)) {
+
+                int adjNode = edge.get(0);
+                int edgeWt = edge.get(1);
+
+                if (!visited[adjNode]) {
+                    pq.add(new int[]{adjNode, edgeWt});
                 }
             }
         }
 
-        return false;
-    }
-
-    boolean dfs(int node, ArrayList<ArrayList<Integer>> adj,
-                boolean[] visited, boolean[] pathVisited) {
-
-        visited[node] = true;
-        pathVisited[node] = true;
-
-        for (int neighbour : adj.get(node)) {
-
-            if (!visited[neighbour]) {
-
-                if (dfs(neighbour, adj, visited, pathVisited)) {
-                    return true;
-                }
-            }
-
-            else if (pathVisited[neighbour]) {
-                return true;
-            }
-        }
-
-        pathVisited[node] = false;
-
-        return false;
+        return sum;
     }
 }
